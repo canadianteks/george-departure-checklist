@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>George Departure Checklist</title>
+
+    <style>
+        :root {
+            font-family:
+                Arial,
+                Helvetica,
+                sans-serif;
+
+            color-scheme: light;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #eef1f3;
+            color: #172026;
+            font-size: 20px;
+            line-height: 1.45;
+        }
+
+        main {
+            width: min(900px, 100%);
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            margin-bottom: 22px;
+            text-align: center;
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            font-size: clamp(2rem, 7vw, 3.4rem);
+            line-height: 1.1;
+        }
+
+        .subtitle {
+            margin: 0;
+            font-size: 1.05rem;
+        }
+
+        #drive-status {
+            position: sticky;
+            top: 10px;
+            z-index: 10;
+
+            margin: 20px 0;
+            padding: 18px;
+            border: 4px solid #8b1515;
+            border-radius: 14px;
+
+            background: #ffdada;
+            color: #681010;
+            text-align: center;
+            font-size: clamp(1.35rem, 5vw, 2rem);
+            font-weight: bold;
+
+            box-shadow: 0 4px 12px rgb(0 0 0 / 18%);
+        }
+
+        #drive-status.ready {
+            border-color: #176326;
+            background: #d9f4df;
+            color: #104b1c;
+        }
+
+        #progress {
+            display: block;
+            margin-top: 8px;
+            font-size: 1rem;
+            font-weight: normal;
+        }
+
+        section {
+            margin: 22px 0;
+            padding: 20px;
+            border: 2px solid #bec7cc;
+            border-radius: 14px;
+            background: white;
+            box-shadow: 0 2px 7px rgb(0 0 0 / 10%);
+        }
+
+        h2 {
+            margin: 0 0 16px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #d6dde1;
+            font-size: 1.6rem;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+
+            margin: 10px 0;
+            padding: 14px;
+            border: 2px solid transparent;
+            border-radius: 10px;
+
+            cursor: pointer;
+        }
+
+        .checklist-item:hover {
+            background: #f2f5f6;
+        }
+
+        .checklist-item:has(input:focus-visible) {
+            border-color: #174f91;
+        }
+
+        .checklist-item:has(input:checked) {
+            background: #e5f3e8;
+        }
+
+        input[type="checkbox"] {
+            flex: 0 0 auto;
+            width: 31px;
+            height: 31px;
+            margin: 1px 0 0;
+            accent-color: #176326;
+            cursor: pointer;
+        }
+
+        .item-text {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .item-title {
+            display: block;
+            font-weight: bold;
+        }
+
+        input:checked + .item-text .item-title {
+            text-decoration: line-through;
+            opacity: 0.7;
+        }
+
+        .critical-badge {
+            display: inline-block;
+            margin-top: 5px;
+            padding: 2px 8px;
+            border-radius: 6px;
+            background: #a71919;
+            color: white;
+            font-size: 0.72rem;
+            font-weight: bold;
+            letter-spacing: 0.04em;
+        }
+
+        .controls {
+            margin: 28px 0 12px;
+            text-align: center;
+        }
+
+        button {
+            min-height: 58px;
+            padding: 12px 24px;
+            border: 3px solid #5a1111;
+            border-radius: 12px;
+
+            background: #a71919;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: bold;
+
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #861313;
+        }
+
+        button:focus-visible {
+            outline: 4px solid #174f91;
+            outline-offset: 3px;
+        }
+
+        .save-message {
+            min-height: 30px;
+            margin-top: 12px;
+            font-weight: bold;
+        }
+
+        footer {
+            padding: 18px 0 8px;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 550px) {
+            main {
+                padding: 12px;
+            }
+
+            section {
+                padding: 14px;
+            }
+
+            .checklist-item {
+                padding: 12px 8px;
+            }
+        }
+    </style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#8f1d1d">
+</head>
+
+<body>
+    <main>
+        <header>
+            <h1>🚐 George Departure Checklist</h1>
+
+            <p class="subtitle">
+                Complete every red critical item before George moves.
+            </p>
+        </header>
+
+        <div id="drive-status" role="status" aria-live="polite">
+            NOT READY TO DRIVE
+            <span id="progress"></span>
+        </div>
+
+        <form id="departure-checklist">
+            <section>
+                <h2>Inside George</h2>
+
+                <label class="checklist-item">
+                    <input type="checkbox" id="inside-loose-items">
+
+                    <span class="item-text">
+                        <span class="item-title">
+                            Secure loose objects
+                        </span>
+                    </span>
+                </label>
+
+                <label class="checklist-item">
+                    <input type="checkbox" id="inside-cupboards">
+
+                    <span class="item-text">
+                        <span class="item-title">
+                            Close and latch cupboards and drawers
+                        </span>
+                    </span>
+                </label>
+
+                <label class="checklist-item">
+                    <input type="checkbox" id="inside-fridge">
+
+                    <span class="item-text">
+                        <span class="item-title">
+                            Check that the refrigerator door is secure
+                        </span>
+                    </span>
+                </label>
+
+                <label class="checklist-item">
+                    <input
+                        type="checkbox"
+                        id="inside-windows"
+                        data-critical="true"
+                    >
+
+                    <span class="item-text">
+                        <span class="item-title">
+                            Close windows and roof vents
+                        </span>
+
+                        <span class="critical-badge">
+                            CRITICAL
+                        </span>
+                    </span>
+                </label>
+
+                <label class="checklist-item">
+                    <input type="checkbox" id="inside-doors">
+
+                    <span class="item-text">
+                        <span class="item-title">
+                            Secure interior doors and movable items
+                        </span>
+                    </span>
+                </label>
+            </section>
+
+            <section>
+                <h2>Utilities and Connections</h2>
+
+                <label class="checklist-item">
+                    <input
+                        type="checkbox"
+                        id="utility-shore-power"
+                        data-critical="true"
+                    >
+
+                    <span class="item-text">
+                        <span class="item-title">
+                            Unplug and store the shore-power cord
+                        </span>
+
+                        <span class="critical-badge">
+                            CRITICAL
+                        </span>
+                    </span>
+                </label>
+
+                <label class="checklist-item">
+                    <input
+                        type="checkbox"
+                        id="utility-water"
+                        data-critical="true"
+                    >
+
+                    <span class="item-text">
+                        <span class="item-title">
+                            Disconnect and store the water hose
+                        </span>
+
+                        <span class="critical-badge">
+                            CRITICAL
+                        </span>
+                    </span>
+                </label>
+
+                <label class="checklist-item">
+                    <input
+                        type="checkbox"
+                        id="utility-sewer"
+                        data-critical="true"
+                    >
+
+                    <span class="item-text">
+                        <span class="item-title">
+                            Disconnect, cap and store the sewer hose
+                        </span>
+
+                        <span class="critical-badge">
+                            CRITICAL
+                        </span>
+                    </span>
+                </label>
+
+                <label class="checklist-item">
+                    <input type="checkbox" id="utility-caps">
+
+                    <span class="item-text">
+                        <span class="item-title">
+                            Confirm exterior utility caps are secure
+                        </span>
+                    </span>
+                </label>
+            </section>
+
+            <section>
+                <h2>Outside George</h2>
+
+                <label class="checklist-item">
+                    <input
+                        type="checkbox"
+                        id="outside-awning"
+                        data-critical="true"
+                    >
+
+                    <span class="item-text">
+                        <span class="item-title">
+                            Fully retract and secure the awning
+                        </span>
+
+                        <span class="critical-badge">
+                            CRITICAL
+                        </span>
+                    </span>
+                </label>
+
+                <label class="checklist-item">
+                    <input
+                        type="checkbox"
+                        id="outside-chocks"
+                        data-critical="true"
+                    >
+
+                    <span class="item-text">
+                        <span class="item-title">
+                            REMOVE ALL TIRE CHOCKS
+                        </span>
+
+                        <span class="critical-badge">
+                            CRITICAL
+                        </span>
+                    </span>
+                </label>
+
+                <label class="checklist-item">
+                    <input
+                        type="checkbox"
+                        id="outside-level-blocks"
+                        data-critical="true"
+                    >
+
+                    <span class="item-text">
+                        <span class="item-title">
+                            Remove and store levelling blocks
+                        </span>
+
+                        <span class="critical-badge">
+                            CRITICAL
+                        </span>
+                    </span>
+                </label>
+
+                <label class="checklist-item">
+                    <input
+                        type="checkbox"
+                        id="outside-stabilizers"
+                        data-critical="true"
+                    >
+
+                    <span class="item-text">
+                        <span class="item-title">
+                            Retract jacks or stabilizers
+                        </span>
+
+                        <span class="critical-badge">
+                            CRITICAL
+                        </span>
+                    </span>
+                </label>
+
+                <label class="checklist-item">
+                    <input
+                        type="checkbox"
+                        id="outside-step"
+                        data-critical="true"
+                    >
+
+                    <span class="item-text">
+                        <span class="item-title">
+                            Retract and secure the entrance step
+                        </span>
+
+                        <span class="critical-badge">
+                            CRITICAL
+                        </span>
+                    </span>
+                </label>
+
+                <label class="checklist-item">
+                    <input
+                        type="checkbox"
+                        id="outside-compartments"
+                        data-critical="true"
+                    >
+
+                    <span class="item-text">
+                        <span class="item-title">
+                            Close and latch all exterior compartments
+                        </span>
+
+                        <span class="critical-badge">
+                            CRITICAL
+                        </span>
+                    </span>
+                </label>
+
+                <label class="checklist-item">
+                    <input type="checkbox" id="outside-roof">
+
+                    <span class="item-text">
+                        <span class="item-title">
+                            Look up for branches or overhead obstacles
+                        </span>
+                    </span>
+                </label>
+            </section>
+
+            <section>
+                <h2>Driver’s Area</h2>
+
+                <label class="checklist-item">
+                    <input type="checkbox" id="driver-seat">
+
+                    <span class="item-text">
+                        <span class="item-title">
+                            Adjust the driver’s seat and mirrors
+                        </span>
+                    </span>
+                </label>
+
+                <label class="checklist-item">
+                    <input type="checkbox" id="driver-dashboard">
+
+                    <span class="item-text">
+                        <span class="item-title">
+                            Check dashboard warning lights and gauges
+                        </span>
+                    </span>
+                </label>
+
+                <label class="checklist-item">
+                    <input type="checkbox" id="driver-route">
+
+                    <span class="item-text">
+                        <span class="item-title">
+                            Confirm route and first safe stopping place
+                        </span>
+                    </span>
+                </label>
+
+                <label class="checklist-item">
+                    <input type="checkbox" id="driver-seatbelt">
+
+                    <span class="item-text">
+                        <span class="item-title">
+                            Fasten seat belt
+                        </span>
+                    </span>
+                </label>
+            </section>
+
+            <section>
+                <h2>Final Walk-Around</h2>
+
+                <label class="checklist-item">
+                    <input
+                        type="checkbox"
+                        id="final-ground"
+                        data-critical="true"
+                    >
+
+                    <span class="item-text">
+                        <span class="item-title">
+                            Check the ground where George was parked
+                        </span>
+
+                        <span class="critical-badge">
+                            CRITICAL
+                        </span>
+                    </span>
+                </label>
+
+                <label class="checklist-item">
+                    <input
+                        type="checkbox"
+                        id="final-clearance"
+                        data-critical="true"
+                    >
+
+                    <span class="item-text">
+                        <span class="item-title">
+                            Confirm every side has safe clearance
+                        </span>
+
+                        <span class="critical-badge">
+                            CRITICAL
+                        </span>
+                    </span>
+                </label>
+
+                <label class="checklist-item">
+                    <input
+                        type="checkbox"
+                        id="final-walk-around"
+                        data-critical="true"
+                    >
+
+                    <span class="item-text">
+                        <span class="item-title">
+                            Complete the final 60-second walk-around
+                        </span>
+
+                        <span class="critical-badge">
+                            CRITICAL
+                        </span>
+                    </span>
+                </label>
+            </section>
+
+            <div class="controls">
+                <button type="button" id="reset-button">
+                    Reset for Next Trip
+                </button>
+
+                <div
+                    id="save-message"
+                    class="save-message"
+                    aria-live="polite"
+                ></div>
+            </div>
+        </form>
+
+        <footer>
+            Checklist progress is saved automatically on this computer.
+        </footer>
+    </main>
+
+    <script>
+        "use strict";
+
+        const storageKey = "georgeDepartureChecklistV1";
+
+        const checkboxes =
+            Array.from(document.querySelectorAll('input[type="checkbox"]'));
+
+        const criticalCheckboxes =
+            checkboxes.filter((checkbox) => checkbox.dataset.critical === "true");
+
+        const driveStatus =
+            document.getElementById("drive-status");
+
+        const progress =
+            document.getElementById("progress");
+
+        const saveMessage =
+            document.getElementById("save-message");
+
+        const resetButton =
+            document.getElementById("reset-button");
+
+        function getChecklistState() {
+            const state = {};
+
+            for (const checkbox of checkboxes) {
+                state[checkbox.id] = checkbox.checked;
+            }
+
+            return state;
+        }
+
+        function saveChecklist() {
+            const state = getChecklistState();
+
+            localStorage.setItem(
+                storageKey,
+                JSON.stringify(state)
+            );
+
+            saveMessage.textContent = "Saved automatically.";
+
+            window.clearTimeout(saveChecklist.messageTimer);
+
+            saveChecklist.messageTimer = window.setTimeout(() => {
+                saveMessage.textContent = "";
+            }, 1400);
+        }
+
+        function loadChecklist() {
+            const savedState =
+                localStorage.getItem(storageKey);
+
+            if (!savedState) {
+                return;
+            }
+
+            try {
+                const state = JSON.parse(savedState);
+
+                for (const checkbox of checkboxes) {
+                    checkbox.checked =
+                        state[checkbox.id] === true;
+                }
+            } catch (error) {
+                console.error(
+                    "Could not load saved checklist:",
+                    error
+                );
+            }
+        }
+
+        function updateStatus() {
+            const completedCritical =
+                criticalCheckboxes.filter(
+                    (checkbox) => checkbox.checked
+                ).length;
+
+            const completedTotal =
+                checkboxes.filter(
+                    (checkbox) => checkbox.checked
+                ).length;
+
+            const allCriticalComplete =
+                completedCritical === criticalCheckboxes.length;
+
+            if (allCriticalComplete) {
+                driveStatus.firstChild.textContent =
+                    "READY TO DRIVE";
+
+                driveStatus.classList.add("ready");
+            } else {
+                driveStatus.firstChild.textContent =
+                    "NOT READY TO DRIVE";
+
+                driveStatus.classList.remove("ready");
+            }
+
+            progress.textContent =
+                `${completedCritical} of ${criticalCheckboxes.length} critical items complete`
+                + ` · ${completedTotal} of ${checkboxes.length} total`;
+        }
+
+        function handleCheckboxChange() {
+            updateStatus();
+            saveChecklist();
+        }
+
+        function resetChecklist() {
+            const confirmed = window.confirm(
+                "Clear every checkmark and prepare the checklist for the next trip?"
+            );
+
+            if (!confirmed) {
+                return;
+            }
+
+            for (const checkbox of checkboxes) {
+                checkbox.checked = false;
+            }
+
+            localStorage.removeItem(storageKey);
+
+            updateStatus();
+
+            saveMessage.textContent =
+                "Checklist reset for the next trip.";
+        }
+
+        for (const checkbox of checkboxes) {
+            checkbox.addEventListener(
+                "change",
+                handleCheckboxChange
+            );
+        }
+
+        resetButton.addEventListener(
+            "click",
+            resetChecklist
+        );
+
+        loadChecklist();
+        updateStatus();
+    </script>
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker
+        .register("./service-worker.js")
+        .then(registration => {
+          console.log(
+            "George service worker registered:",
+            registration.scope
+          );
+        })
+        .catch(error => {
+          console.error(
+            "George service worker registration failed:",
+            error
+          );
+        });
+    });
+  }
+</script>
+</body>
+</html>

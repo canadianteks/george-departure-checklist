@@ -1,0 +1,25 @@
+{
+  "id": "./",
+  "name": "George Departure Checklist",
+  "short_name": "George Checklist",
+  "description": "A safety checklist to complete before driving George.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fff8f4",
+  "theme_color": "#8f1d1d",
+  "lang": "en-CA",
+  "icons": [
+    {
+      "src": "icons/george-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/george-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
